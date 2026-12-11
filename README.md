@@ -5,6 +5,9 @@ This repository demonstrates implementation of the `moonbase_JUCEClient` module 
 <br>[For more information on the module, click here.](https://moonbase.sh/docs/licensing/sdks/juce/)
 <br>
 
+> [!IMPORTANT]
+> [How to update an existing product for post-quantum licensing](#update-for-post-quantum-licensing)
+
 ## Cloning the project
 This example project includes its dependencies ([JUCE](https://github.com/juce-framework/JUCE) and the [moonbase_JUCEClient](https://github.com/Moonbase-sh/moonbase_JUCEClient) custom JUCE module) as [submodules](https://github.com/Moonbase-sh/Moonbase-JUCE-App-Demo/tree/main/Submodules). In order for the project to be able build correctly, please clone recursing the submodules: 
 
@@ -36,8 +39,7 @@ Looking at the `Modules` section in the .jucer project, you'll find the `moonbas
 ## The Config File
 Located in the [/Resources](/Resources) directory, the [moonbase_api_config.json](/Resources/moonbase_api_config.json) file is a configuration file that is required by the `moonbase_JUCEClient` module. It contains the necessary information for the module to communicate with the Moonbase API.
 <br> 
-When added to the .jucer project, the file is compiled as a `Binary Resource`. This is the default setting; when added like this, the Moonbase API will automatically find the resource and use it to configure the module.
-![Projucer Config Image](/Assets/Readme/config.png "Projucer Config Image")
+The module’s pre-build step reads this file and generates the configuration used by your product. The demo’s CMake build and its Projucer build script run this step automatically.
 <br>
 The config file for your project can be generated per product in your Moonbase admin app, as part of the implementation guide for licensing of the product.
 <br>
@@ -48,7 +50,12 @@ A Moonbase config file is a json formatted document, looking like this:
     "licenseFileLocation" : "Moonbase/JUCE App Demo/license.mb",
     "baseUrl" : "https://demo.moonbase.sh",
     "offlineUrl" : "https://demo.moonbase.sh/activate",
-    "publicKey" : "YnFtM4FhAzk80Ehm....."
+    "keySet" : {
+        "keys" : [
+            { "kty": "RSA", "alg": "RS256", "kid": "...", "n": "...", "e": "AQAB" },
+            { "kty": "AKP", "alg": "ML-DSA-65-ES384", "kid": "...", "pub": "..." }
+        ]
+    }
 }
 ```
 
@@ -68,9 +75,15 @@ The base URL of the Moonbase API. This is the URL the module will use to communi
 **`offlineUrl`**
 The URL the user interface will show, where a user can generate an offline activation file from an activation request file generated through the Moonbase API.
 
-**`publicKey`**
-The public key of the Moonbase API. This key is used to verify the authenticity of the license file.
+**`keySet`**
+
+Paste your company's public JWK Set from the product’s **Licensing > Implementation guide**. The demo ships Demo Co.’s keys. Existing RSA-only integrations can keep their base64 `publicKey`. [Module configuration](https://github.com/Moonbase-sh/moonbase_JUCEClient/blob/dev/README.md#moonbase_api_configjson)
 <br>
+
+## Update for post-quantum licensing
+
+The updated `moonbase_JUCEClient` works with your existing RSA `publicKey`. To add hybrid support, replace `publicKey` in your product’s `moonbase_api_config.json` with the full `keySet` from your product’s **Licensing > Implementation guide** in Moonbase. Keep both keys, rerun CMake or resave your Projucer project, then rebuild and ship. [Module migration steps](https://github.com/Moonbase-sh/moonbase_JUCEClient/blob/dev/README.md#update-for-post-quantum-licensing)
+
 ## Code Implementation
 ### Structure
 The `moonbase_JUCEClient` module is structured into two logical parts, following the Processor/Editor pattern common in JUCE projects: 
@@ -93,7 +106,7 @@ MOONBASE_DECLARE_LICENSING_USING_JUCE_PROJECTINFO
 <br>
 
 
-See [/Submodules/moonbase_JUCEClient/Source/Macros.h](https://github.com/Moonbase-sh/moonbase_JUCEClient/blob/main/Source/Macros.h) for more info and an overview of all available Macros (requires you to first add the moonbase_api_config.json config file to your JUCE BinaryData as described above). 
+See [Macros.h](https://github.com/Moonbase-sh/moonbase_JUCEClient/blob/main/Source/Macros.h) for an overview of the available macros.
 
 #### Note:
 Make sure that you have your `Company Name` field set in your Projucer project and make sure it fits whatever is registered with Moonbase - license checks will fail, if the company name of your JUCE project doesn't match the company name registered with Moonbase for a specific configuration file.
