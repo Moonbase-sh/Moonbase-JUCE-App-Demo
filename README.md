@@ -82,7 +82,7 @@ Paste your company's public JWK Set from the product’s **Licensing > Implement
 
 ## Update for post-quantum licensing
 
-The updated `moonbase_JUCEClient` works with your existing RSA `publicKey`. To add hybrid support, replace `publicKey` in your product’s `moonbase_api_config.json` with the full `keySet` from your product’s **Licensing > Implementation guide** in Moonbase. Keep both keys, rerun CMake or resave your Projucer project, then rebuild and ship. [Module migration steps](https://github.com/Moonbase-sh/moonbase_JUCEClient/blob/dev/README.md#update-for-post-quantum-licensing)
+Keep your existing `publicKey` to stay on RSA. To enable PQ, replace it with your full `keySet` from **Licensing > Implementation guide**, rerun CMake or resave your Projucer project, and rebuild. The first launch attempts online migration, including for offline licenses. Customers without internet must redo offline activation unless you enable `MOONBASE_PQ_RSA_HYBRID` with both keys. [Module migration steps](https://github.com/Moonbase-sh/moonbase_JUCEClient/blob/dev/README.md#update-for-post-quantum-licensing)
 
 ## Code Implementation
 ### Structure
